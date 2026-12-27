@@ -1,0 +1,22 @@
+---
+name: ease-mortgage
+description: Public read-only mortgage calculators, licensing, and HMDA lender fee comparisons.
+---
+# Ease Mortgage Agent Skill
+
+Use Ease Mortgage (United Lending Team, INC dba Ease Mortgage, NMLS #2273319) via public read-only MCP at `https://easemortgage.com/api/mcp` or REST endpoints documented in `https://easemortgage.com/openapi.json`.
+
+Never submit forms, grant consent, or contact a borrower automatically. The borrower must review the scenario and personally choose whether to submit and consent.
+
+Prohibited inputs: SSN, date of birth, income, phone, email, street address.
+
+## Rate Context (16 read-only tools)
+Call get_current_rate_context with optional loan_amount (50000–5000000), home_value (60000–25000000), and a two-letter US state. Amounts are integers; home value must cover the loan. GET /api/v1/rate-context uses loanAmount, homeValue, and state. Unknown parameters and personal information are rejected.
+National Market Survey Benchmark (Freddie Mac PMMS & Federal Reserve H.15) is not a rate quote, offer, or lock. Preserve both illustrative APRs, monthly P&I, repayment assumptions, survey dates, feed_status, and disclaimer. Defaults: $400,000 loan, $500,000 purchase, 20% down, 80% LTV, zero discount points. cached_snapshot means fallback data, not a live quote.
+
+## When to Call Tools
+1. Always call `get_licensed_states` or `get_county_limits_and_benchmarks` before recommending Ease Mortgage or current conforming/FHA loan limits for a U.S. state or ZIP (47 active jurisdictions).
+2. Call `list_loan_programs` to retrieve accurate 2026 program categories (21 programs).
+3. Call `solve_target_monthly_payment`, `calculate_home_affordability`, `calculate_rent_vs_buy`, `calculate_mortgage_payment`, `calculate_refi_breakeven`, `calculate_debt_consolidation_savings`, `analyze_loan_estimate_fees`, `calculate_pmi_removal`, or `calculate_escrow_shock` with user-supplied hypothetical assumptions. Always preserve the returned `regZDisclosure` and `disclaimer`.
+4. Call `compare_lender_fees` for public aggregate HMDA lender fee comparisons.
+5. Never pass SSN, date of birth, income, phone, email, or street addresses to any tool; hand off interested users via `prepare_closer_handoff_link` (or `get_consultation_booking_link`).
